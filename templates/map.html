@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bus Map - Bus Tracker</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        .header {
+            background-color: #007bff;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            position: relative;
+        }
+        .back-button {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            padding: 10px 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #007bff;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .back-button:hover {
+            background-color: white;
+        }
+        .controls {
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #ddd;
+            text-align: center;
+        }
+        .filter-form {
+            display: inline-block;
+        }
+        .filter-select {
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #007bff;
+            border-radius: 5px;
+            margin-right: 10px;
+            min-width: 200px;
+        }
+        .filter-button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .filter-button:hover {
+            background-color: #0056b3;
+        }
+        .clear-button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .clear-button:hover {
+            background-color: #5a6268;
+        }
+        .bus-count {
+            text-align: center;
+            padding: 10px;
+            background-color: #e9ecef;
+            font-weight: bold;
+        }
+        #map {
+            height: calc(100vh - 170px);
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="/" class="back-button">← Home</a>
+        <h1>🚌 Live Bus Map</h1>
+    </div>
+    
+    <div class="controls">
+        <form class="filter-form" method="GET" action="/map">
+            <select name="route" class="filter-select">
+                <option value="">All Routes</option>
+                {% for route in routes %}
+                    <option value="{{ route }}" {% if selected_route == route %}selected{% endif %}>
+                        Route {{ route }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="filter-button">Filter Map</button>
+            {% if selected_route %}
+                <a href="/map" class="clear-button" style="display: inline-block; text-decoration: none;">Clear Filter</a>
+            {% endif %}
+        </form>
+    </div>
+    
+    <div class="bus-count">
+        {% if selected_route %}
+            Showing {{ buses|length }} bus(es) on Route {{ selected_route }}
+        {% else %}
+            Showing {{ buses|length }} bus(es) - All Routes
+        {% endif %}
+    </div>
+    
+    <div id="map"></div>
+    
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    
+    <script>
+        // Initialize the map
+        var map = L.map('map').setView([51.5, -0.1], 11);
+        
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(map);
+        
+        // Bus data from Flask
+        var buses = {{ buses | tojson }};
+        
+        // Add markers for each bus
+        buses.forEach(function(bus) {
+            var marker = L.marker([bus.latitude, bus.longitude]).addTo(map);
+            
+            // Create popup content
+            var popupContent = `
+                <div style="min-width: 200px;">
+                    <h3 style="margin: 0 0 10px 0; color: #007bff;">Route ${bus.route}</h3>
+                    <p style="margin: 5px 0;"><strong>Operator:</strong> ${bus.operator}</p>
+                    <p style="margin: 5px 0;"><strong>Heading to:</strong> ${bus.destination}</p>
+                    <p style="margin: 5px 0; font-size: 12px; color: #666;">
+                        ${bus.latitude.toFixed(6)}, ${bus.longitude.toFixed(6)}
+                    </p>
+                </div>
+            `;
+            
+            marker.bindPopup(popupContent);
+        });
+        
+        // If we have buses, fit the map to show them all
+        if (buses.length > 0) {
+            var group = L.featureGroup(
+                buses.map(b => L.marker([b.latitude, b.longitude]))
+            );
+            map.fitBounds(group.getBounds().pad(0.1));
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.pyc
+bus_project_env/
+*.xml
+.vscode/

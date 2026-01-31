@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - Bus Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .back-button {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .back-button:hover {
+            background-color: #5a6268;
+        }
+        .bus-card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .bus-route {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+        .bus-info {
+            margin: 5px 0;
+            color: #555;
+        }
+        .next-stop {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .no-data {
+            color: #999;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-button">← Back to Home</a>
+        
+        <h1>{{ title }}</h1>
+        
+        {% if buses %}
+            <p style="text-align: center; color: #666;">Found {{ buses|length }} bus(es)</p>
+            
+            {% for bus in buses %}
+            <div class="bus-card">
+                <div class="bus-route">Route {{ bus.route }}</div>
+                <div class="bus-info"><strong>Operator:</strong> {{ bus.operator }}</div>
+                <div class="bus-info"><strong>Journey:</strong> {{ bus.origin }} → {{ bus.destination }}</div>
+                {% if bus.next_stop %}
+                    <div class="bus-info next-stop">Next Stop: {{ bus.next_stop }}</div>
+                {% else %}
+                    <div class="bus-info no-data">Next stop info not available</div>
+                {% endif %}
+                {% if bus.latitude and bus.longitude %}
+                    <div class="bus-info"><strong>Location:</strong> {{ bus.latitude }}, {{ bus.longitude }}
+                         <a href="https://www.google.com/maps?q={{ bus.latitude }},{{ bus.longitude }}" 
+                            target="_blank" 
+                            style="color: #007bff; margin-left: 10px;">📍 View on Map</a>
+                    </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="text-align: center; color: #999;">No buses found in this area.</p>
+        {% endif %}
+    </div>
+</body>
+</html>
